@@ -1,8 +1,11 @@
 // Offline-Fähigkeit: Netzwerk zuerst (damit Updates sofort ankommen), sonst Cache.
 // Der Service Worker speichert nur die App-Dateien – nie deine Daten.
-const CACHE = 'gezeiten-v1';
+const CACHE = 'gezeiten-v2';
 const FILES = [
-  './', './index.html', './css/app.css', './js/app.js', './js/cycle.js', './js/science.js', './js/store.js',
+  './', './index.html', './css/app.css', './fonts/nunito.woff2',
+  './js/app.js', './js/cycle.js', './js/science.js', './js/messages.js', './js/store.js', './js/state.js', './js/ui.js',
+  './js/views/today.js', './js/views/calendar.js', './js/views/entry.js', './js/views/insights.js',
+  './js/views/partner.js', './js/views/onboarding.js', './js/views/lock.js', './js/views/settings.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-maskable.svg',
 ];
 

@@ -77,7 +77,8 @@ export function cycleProfile(periodDays, settings) {
     periods,
     cycleLength,
     periodLength: Math.min(periodLength, cycleLength - 10),
-    lutealLength: settings.lutealLength ?? 14,
+    // Lutealphase im Mittel 12,4 Tage (Bull 2019, Fehring 2006) – daher 13 statt der Lehrbuch-14
+    lutealLength: settings.lutealLength ?? 13,
     basedOnCycles: recent.length,
   };
 }
@@ -155,6 +156,8 @@ export function statusFor(dateISO, profile, today = dateISO) {
     phase,
     predicted,
     overdue,
+    // Sehr lange keine Periode eingetragen: Prognosen sind dann wenig aussagekräftig
+    stale: overdue > 20,
     fertile: !overdue && isFertileDay(cycleDay, p),
     ovulation: !overdue && cycleDay === ovulationDay(p),
     nextPeriodStart: nextStart,
@@ -233,6 +236,32 @@ export function personalPattern(entries, profile, today) {
       return [p, { n: b.n, mood: avg(b.mood), energy: avg(b.energy), pain: avg(b.pain), symptoms: top(b.symptoms, b.n), feelings: top(b.feelings, b.n) }];
     }),
   );
+}
+
+/**
+ * Durchschnittliche Stimmung und Energie je Zyklustag (für das Verlaufsdiagramm).
+ * Liefert [{ day, mood, energy, n }] für Tag 1 … Zykluslänge; Tage ohne Daten haben null.
+ */
+export function cycleDayAverages(entries, profile, today) {
+  const len = profile.cycleLength;
+  const acc = Array.from({ length: len }, () => ({ mood: [], energy: [] }));
+  for (const [date, e] of Object.entries(entries)) {
+    if (date > today) continue;
+    const s = statusFor(date, profile, today);
+    if (!s || s.predicted || s.overdue || s.cycleDay > len) continue;
+    if (e.mood) acc[s.cycleDay - 1].mood.push(e.mood);
+    if (e.energy) acc[s.cycleDay - 1].energy.push(e.energy);
+  }
+  const avg = (a) => (a.length ? Math.round(mean(a) * 10) / 10 : null);
+  return acc.map((a, i) => ({ day: i + 1, mood: avg(a.mood), energy: avg(a.energy), n: Math.max(a.mood.length, a.energy.length) }));
+}
+
+/** Zieht über benachbarte Tage einen gleitenden Mittelwert (glättet Lücken im Diagramm). */
+export function smooth(values, radius = 1) {
+  return values.map((_, i) => {
+    const win = values.slice(Math.max(0, i - radius), i + radius + 1).filter((v) => v != null);
+    return win.length ? Math.round(mean(win) * 100) / 100 : null;
+  });
 }
 
 /**

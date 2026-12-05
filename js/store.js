@@ -8,19 +8,22 @@ const ITERATIONS = 250000;
 
 export function emptyData() {
   return {
-    version: 1,
+    version: 2,
     settings: {
       name: '',
       partnerName: '',
+      partnerPhone: '', // optional, nur für den Direktlink zu WhatsApp/SMS
       cycleLength: 28,
       periodLength: 5,
-      lutealLength: 14,
+      lutealLength: 13,
       partnerDetail: 'standard',
+      partnerTone: 'liebevoll',
       reminderTime: '20:00',
-      theme: 'auto',
+      theme: 'light',
     },
     periodDays: [],
-    entries: {}, // { 'YYYY-MM-DD': { mood, energy, pain, flow, feelings[], symptoms[], note } }
+    entries: {}, // { 'YYYY-MM-DD': { mood, energy, sleep, pain, flow, feelings[], symptoms[], note } }
+    plan: null, // { createdAt, until } – Nachrichtenplan für automatischen Versand
     onboarded: false,
   };
 }
@@ -90,5 +93,12 @@ export function wipe() {
 
 export function migrate(data) {
   const base = emptyData();
-  return { ...base, ...data, settings: { ...base.settings, ...(data.settings ?? {}) } };
+  const out = { ...base, ...data, settings: { ...base.settings, ...(data.settings ?? {}) } };
+  if ((data.version ?? 1) < 2) {
+    // v1 nutzte die Lehrbuch-Lutealphase von 14 Tagen; Studien zeigen im Mittel 12,4 Tage
+    if (out.settings.lutealLength === 14) out.settings.lutealLength = 13;
+    if (out.settings.theme === 'auto') out.settings.theme = 'light';
+    out.version = 2;
+  }
+  return out;
 }

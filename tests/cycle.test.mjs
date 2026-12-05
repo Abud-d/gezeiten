@@ -5,7 +5,7 @@ import {
   isPredictedPeriod, outlook, healthHints, personalPattern, pmddSignal, ovulationDay,
 } from '../js/cycle.js';
 
-const settings = { cycleLength: 28, periodLength: 5, lutealLength: 14 };
+const settings = { cycleLength: 28, periodLength: 5, lutealLength: 13 };
 const range = (start, n) => Array.from({ length: n }, (_, i) => addDays(start, i));
 
 test('Datumsrechnung über Monats- und Jahresgrenzen', () => {
@@ -45,15 +45,20 @@ test('Mit Verlauf: Durchschnitt der letzten Zyklen', () => {
   assert.equal(prof.basedOnCycles, 2);
 });
 
+test('Standard-Lutealphase ist 13 Tage (Bull 2019, Fehring 2006)', () => {
+  assert.equal(cycleProfile(['2026-12-01'], { cycleLength: 28, periodLength: 5 }).lutealLength, 13);
+});
+
 test('Phasen bei 28-Tage-Zyklus', () => {
-  const prof = { cycleLength: 28, periodLength: 5, lutealLength: 14 };
-  assert.equal(ovulationDay(prof), 14);
+  const prof = { cycleLength: 28, periodLength: 5, lutealLength: 13 };
+  assert.equal(ovulationDay(prof), 15);
   assert.equal(phaseForDay(1, prof), 'menstruation');
   assert.equal(phaseForDay(5, prof), 'menstruation');
   assert.equal(phaseForDay(6, prof), 'follikel');
-  assert.equal(phaseForDay(12, prof), 'ovulation');
-  assert.equal(phaseForDay(15, prof), 'ovulation');
-  assert.equal(phaseForDay(16, prof), 'luteal');
+  assert.equal(phaseForDay(12, prof), 'follikel');
+  assert.equal(phaseForDay(13, prof), 'ovulation');
+  assert.equal(phaseForDay(16, prof), 'ovulation');
+  assert.equal(phaseForDay(17, prof), 'luteal');
   assert.equal(phaseForDay(22, prof), 'luteal');
   assert.equal(phaseForDay(23, prof), 'praemenstruell');
   assert.equal(phaseForDay(28, prof), 'praemenstruell');
@@ -66,8 +71,8 @@ test('Beispiel aus der Idee: Periode ab 10.12.', () => {
   assert.equal(s.phase, 'menstruation');
   assert.equal(s.nextPeriodStart, '2027-01-07');
   assert.equal(s.daysUntilNextPeriod, 28);
-  const ov = statusFor('2026-12-23', prof, '2026-12-10');
-  assert.equal(ov.cycleDay, 14);
+  const ov = statusFor('2026-12-24', prof, '2026-12-10');
+  assert.equal(ov.cycleDay, 15);
   assert.ok(ov.ovulation && ov.fertile);
   assert.equal(statusFor('2026-12-09', prof, '2026-12-10'), null);
 });

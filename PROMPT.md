@@ -1,145 +1,110 @@
-# Prompt: „Gezeiten“ – ein privater Zyklus-Tracker mit Partner-Modus
+# Prompt: „Gezeiten“ – ein privater, herzlicher Zyklus-Tracker mit Partner-Modus (Version 2)
 
 ## 1. Ziel
 
-Baue eine eigenständige, installierbare Web-App (PWA) auf Deutsch, mit der eine Person ihren
-Menstruationszyklus dokumentiert, versteht und – wenn sie will – ihren Partner einbezieht.
-Vorbild ist das Genre der Zyklus-Apps (z. B. Flow), aber mit eigenem Namen, eigenem Design und
-einem klaren Unterschied: **Alle Daten bleiben auf dem Gerät. Kein Server, kein Konto, kein
-Tracking, kein Verkauf an Dritte.**
+Eine installierbare Web-App (PWA) auf Deutsch, mit der eine Person ihren Zyklus dokumentiert, versteht und ihren
+Partner einbezieht. Genre-Vorbild: Zyklus-Apps wie Flow – aber mit eigenem Namen, eigenem Design und einem klaren
+Versprechen: **Alle Daten bleiben auf dem Gerät. Kein Server, kein Konto, kein Tracking, kein Verkauf an Dritte.**
 
-## 2. Datenschutz (nicht verhandelbar)
+Die App soll **einladend, warm und übersichtlich** wirken – kein Minimalismus, keine kühle Technik-Optik.
+Sie begrüßt mit Namen, arbeitet mit Emojis, Farben und klaren Karten und erklärt alles in einfachen Worten.
 
-1. Speicherung ausschließlich lokal im Browser (localStorage), keine Netzwerkanfragen.
-2. Technisch erzwungen über eine Content-Security-Policy (`connect-src 'self'`), keine
-   externen Schriften, CDNs, Analytics oder Werbung.
-3. Optionale **PIN-Sperre mit echter Verschlüsselung**: AES-GCM 256, Schlüssel per PBKDF2
-   (SHA-256, 250 000 Iterationen) aus der PIN abgeleitet. Ohne PIN sind die Daten unlesbar.
-4. Export/Import als Datei (verschlüsselt, wenn eine PIN gesetzt ist) – für Backups und
-   Gerätewechsel. „Alle Daten löschen“ mit Bestätigung.
+## 2. Datenschutz
+
+1. Speicherung nur lokal (localStorage); Content-Security-Policy blockiert jede Verbindung zu fremden Servern.
+2. Keine externen Schriften oder Skripte – auch die Schrift (Nunito) liegt in der App.
+3. Optionale PIN mit echter Verschlüsselung (AES-GCM 256, PBKDF2-SHA-256 mit 250 000 Iterationen).
+4. Backup als Datei (verschlüsselt, wenn PIN aktiv), Wiederherstellen, alles löschen.
 5. Offline-fähig per Service Worker.
 
-## 3. Funktionen
+## 3. Bereiche
 
-### 3.1 Einrichtung
-Name, Name des Partners, letzter Periodenbeginn, übliche Zykluslänge (Standard 28) und
-Periodendauer (Standard 5). Alles später änderbar.
+### Einrichtung (5 kurze Schritte)
+Willkommen mit Vorteilen → Name → letzte Periode (Schnellwahl „Heute/Gestern/Vor einer Woche“ oder Datum) →
+Zyklus- und Periodenlänge mit +/–-Knöpfen → Partner (optional, Name + Nummer) → „Alles bereit“.
+Alternativ: mit Beispieldaten ausprobieren.
 
-### 3.2 Heute
-- **Gezeitenring**: ein großer Kreis, der den ganzen Zyklus in Phasenfarben zeigt, mit
-  Markierung für heute. In der Mitte: Zyklustag, Phase, Tage bis zur nächsten Periode.
-- **Tägliche Abfrage** „Wie geht es dir heute?“: Stimmung (1–5), Energie (1–5), Schmerz (0–10),
-  Blutung (keine/Schmierblutung/leicht/mittel/stark), Gefühle (gereizt, angespannt, traurig,
-  sensibel, …), Symptome (Krämpfe, Kopfschmerzen, Brustspannen, Blähungen, Heißhunger, …),
-  Notiz. Erscheint als Hinweis, solange heute noch nichts eingetragen ist.
-- **Was ist heute typisch** (aus Studien) und – sobald genug Daten da sind – **dein
-  persönliches Muster** für diese Phase.
-- **Ausblick bis Zyklusende**: Zeitleiste der kommenden Tage mit Phase und erwarteter
-  Tendenz (Energie, Stimmung, Schmerz).
-- Schnellaktion „Periode hat heute begonnen“ / „Periode ist vorbei“.
+### Heute
+- Begrüßung nach Tageszeit („Guten Abend, Lena 🌒“).
+- Zyklus-Karte: Ring in Phasenfarben mit Tag X, Phase, freundliche Überschrift („Deine Energie kommt zurück“),
+  Tage bis zur Periode, fruchtbare Tage.
+- Wochenleiste (3 Tage zurück, 3 voraus).
+- „Wie fühlst du dich heute?“ mit 5 Emojis – ein Tipp öffnet den vollständigen Eintrag.
+- Perioden-Knopf: „Heute begonnen“ (merkt die erwarteten Tage vor) bzw. „Ist vorbei“.
+- „Heute typisch“: Energie, Stimmung, Körper – aus Studien oder (ab 5 Einträgen) aus dem eigenen Muster.
+- Tipp des Tages, Vorschau der Partner-Nachricht, Ausblick bis zur nächsten Periode, Gesundheitshinweise.
 
-### 3.3 Kalender
-Monatsansicht mit: eingetragenen Periodentagen, vorhergesagten Periodentagen, fruchtbarem
-Fenster, geschätztem Eisprung und Punkten für Tage mit Eintrag. Tippen auf einen Tag öffnet
-den Eintrag für diesen Tag (auch rückwirkend), inklusive „Periodentag ja/nein“.
+### Eintrag
+Periode + Blutungsstärke, Stimmung (Emojis), Energie (Batterie), Schmerz 0–10 mit Worten, Schlaf, Gefühle,
+Körper-Symptome, private Notiz.
 
-### 3.4 Wissen
-Fünf Phasen (Menstruation, Follikelphase, Eisprung, Lutealphase, prämenstruelle Tage) mit
-Hormonen, typischen Tendenzen, Selbstfürsorge-Tipps und Quellenangaben. Dazu ein ehrlicher
-Abschnitt „Was die Forschung wirklich sagt“: Stimmung schwankt individuell stark, deshalb lernt
-die App vor allem aus den eigenen Einträgen.
+### Kalender
+Monatsansicht mit Periode, Prognose, fruchtbaren Tagen, Eisprung und Stimmungs-Emoji pro Tag. Darunter
+Detailkarte des gewählten Tages mit „Eintrag bearbeiten“ und „Periodentag“.
 
-### 3.5 Partner-Nachricht
-Die App formuliert täglich eine Nachricht für den Partner, z. B.:
-- „Heute ist Lena an Tag 1 ihrer Periode – die Schmerzen sind jetzt oft am stärksten. Sei
-  geduldig, bring Wärme und nimm ihr etwas ab.“
-- „Lena ist in der Phase rund um den Eisprung. Viele haben jetzt besonders viel Energie –
-  ein guter Tag für etwas Gemeinsames.“
+### Einblicke
+- **Meine Muster:** Kennzahlen, Zykluslängen-Diagramm mit Normalbereich, Linien-Diagramm „Stimmung & Energie im
+  Zyklus“ mit Phasenbändern und Tooltip, Auswertung je Phase, Gesundheitshinweise, Arztbericht zum Drucken.
+- **Wissen:** Faktenkarten, aufklappbare Phasen mit Tipps, Forschungsstand, FAQ – jede Aussage mit Quelle.
 
-Regeln:
-- Ein heutiger Eintrag hat Vorrang vor der Prognose (echte Schmerzen/Stimmung statt Statistik).
-- Drei Detailstufen: **Minimal** (nur Stimmung + Wunsch), **Standard** (+ Phase),
-  **Ausführlich** (+ Schmerzstärke, Symptome).
-- Versand per Teilen-Menü des Handys → Empfehlung **Signal** (Ende-zu-Ende-verschlüsselt,
-  quelloffen, keine Metadaten-Werbung). Fallback: Text kopieren.
-- Die Nachricht wird nie automatisch verschickt – die Person entscheidet jeden Tag selbst.
-- Optionaler eigener Zusatz („Ich freue mich auf heute Abend“).
+### Partner
+- Nachricht als Chat-Vorschau; ein heutiger Eintrag hat Vorrang vor der Prognose.
+- Tonfall: liebevoll 💛 / sachlich 📋 / locker 😄 („Lenas Tageswetter ☀️“).
+- Detailstufen: Wenig / Normal / Viel. Notizen und „Lust“ werden nie geteilt.
+- **Jetzt senden:** WhatsApp und SMS/iMessage öffnen sich mit fertigem Text (und dem Partner als Empfänger, wenn
+  seine Nummer hinterlegt ist), dazu Teilen und Kopieren.
+- **Jeden Tag automatisch – ohne Server:** Die App erzeugt einen Nachrichtenplan (JSON, 35 Tage). Die
+  Automatik des Handys (iPhone: Kurzbefehle, Android: Automate) verschickt daraus täglich die passende Nachricht.
+  Schritt-für-Schritt-Anleitung in der App; Hinweis, wenn der Plan abgelaufen oder durch eine neue Periode veraltet ist.
 
-### 3.6 Muster & Arztbericht
-- Statistik: durchschnittliche Zykluslänge, Spannweite, Periodendauer, Verlauf als
-  Balkendiagramm, häufigste Symptome je Phase, Stimmung/Energie/Schmerz je Phase.
-- Sanfte Gesundheitshinweise nach FIGO-Kriterien (Zyklus < 24 oder > 38 Tage, Schwankung
-  > 9 Tage, Blutung > 8 Tage, durchgehend starke Schmerzen, deutlich schlechtere Stimmung in
-  den Tagen vor der Periode über mehrere Zyklen → „Sprich mit deiner Frauenärztin“).
-- **Arztbericht** zum Drucken/PDF: Zyklusverlauf und Symptomtagebuch – genau das, was
-  Ärztinnen für die Diagnose von PMS/PMDS (prospektive Aufzeichnung über ≥ 2 Zyklen) brauchen.
+### Einstellungen
+Name, Partner (Name, Nummer), Zykluswerte inkl. Lutealphase, Hell/Dunkel/Wie Gerät, PIN, tägliche Erinnerung als
+Kalendertermin (.ics, neutraler Titel), Backup, Löschen.
 
-### 3.7 Erinnerung ohne Server
-Eine `.ics`-Datei mit täglicher Erinnerung zur Wunschzeit (neutraler Titel, ohne
-Gesundheitsdaten), die in jede Kalender-App importiert werden kann.
+## 4. Wissenschaftliche Grundlage (im Dezember 2026 geprüft)
 
-## 4. Wissenschaftliche Grundlage
-
-| Aussage in der App | Quelle |
+| Aussage | Quelle |
 |---|---|
-| Zykluslänge variiert stark, Mittel ≈ 29 Tage, nur ~13 % haben 28 Tage | Bull et al. 2019, *npj Digital Medicine* (600 000 Zyklen) |
-| Normal: 24–38 Tage, Schwankung ≤ 7–9 Tage, Blutung ≤ 8 Tage | Munro et al. 2018, FIGO, *Int J Gynecol Obstet* |
-| Eisprung ≈ 12–14 Tage vor der nächsten Periode, die Follikelphase schwankt stärker | Fehring et al. 2006, *JOGNN* |
+| Zyklus im Mittel 29,3 Tage, nur 13 % genau 28 Tage; Lutealphase im Mittel 12,4 Tage | Bull et al. 2019, *npj Digital Medicine* |
+| Normal: 24–38 Tage, Schwankung ≤ 7–9 Tage, Blutung ≤ 8 Tage | Munro et al. 2018, FIGO |
+| Follikelphase schwankt stärker als Lutealphase | Fehring et al. 2006 |
 | Fruchtbares Fenster: 6 Tage, endet am Eisprungtag | Wilcox et al. 1995, *NEJM* |
-| Regelschmerz durch Prostaglandine, am stärksten in den ersten 24–48 h | Iacovides et al. 2015, *Hum Reprod Update* |
-| PMS-Symptome in den Tagen vor der Periode, enden kurz nach Beginn | Yonkers et al. 2008, *Lancet* |
-| Ein typisches „Zyklus-Stimmungsmuster“ ist in der Allgemeinbevölkerung schwach belegt – große individuelle Unterschiede | Romans et al. 2012, *Gender Medicine* |
-| PMDS-Diagnose braucht tägliche Aufzeichnung über ≥ 2 Zyklen | DSM-5 (APA 2013) |
+| Kalender-Apps treffen den Eisprungtag oft nicht | Johnson et al. 2018 |
+| Regelschmerz durch Prostaglandine | Iacovides et al. 2015; ACOG 2018 |
+| Wärme lindert Regelschmerz | Jo & Lee 2018 (Meta-Analyse) |
+| Bewegung kann Regelschmerz lindern (Evidenz niedrig) | Armour et al. 2019, Cochrane |
+| Im Mittel Stimmungstief vor der Periode | Pierson et al. 2021, *Nature Human Behaviour* |
+| … aber bei vielen kein messbarer Zusammenhang | Romans et al. 2012 |
+| 13–18 % beeinträchtigende prämenstruelle Beschwerden | Halbreich et al. 2003 |
+| PMDS: ca. 3,2 % (bestätigte Diagnose) | Reilly et al. 2024 |
+| Mehr Lust im fruchtbaren Fenster, weniger in der Lutealphase | Roney & Simmons 2013 |
+| ~170 kcal/Tag mehr Energieaufnahme in der Lutealphase | Tucker et al. 2024 |
+| Unruhigerer Schlaf in der späten Lutealphase | Shechter & Boivin 2010 |
+| Partner-Einbindung verbessert Bewältigung und Beziehung | Ussher & Perz 2017, *PLoS ONE* |
 
-Formulierungen sind immer **Tendenzen** („viele erleben …“), nie Vorschriften („du solltest
-dich … fühlen“).
+## 5. Gefundene und behobene Fehler aus Version 1
 
-## 5. Technik
-
-- Reines HTML/CSS/JavaScript (ES-Module), keine Abhängigkeiten, kein Build-Schritt.
-- `js/cycle.js` – reine, getestete Zykluslogik (Perioden gruppieren, Längen, Prognose,
-  Phase, fruchtbares Fenster, Statistik, Hinweise).
-- `js/science.js` – Phaseninhalte, Quellen, Partner-Nachrichten.
-- `js/store.js` – Speicherung und Verschlüsselung (Web Crypto).
-- `js/app.js` – Oberfläche.
-- Tests mit `node --test`.
-- Mobil zuerst, Tastaturbedienung, sichtbarer Fokus, `prefers-reduced-motion`, Dunkelmodus.
+1. **Lutealphase 14 → 13 Tage.** Studien zeigen im Mittel 12,4 Tage; die Eisprung-Schätzung liegt jetzt näher an der Realität.
+2. **PMDS „3–8 %“ → „rund 3 %“.** Die neueste Meta-Analyse (Reilly 2024) korrigiert ältere Schätzungen.
+3. **„Haut oft klarer“ entfernt** – dafür gab es keinen belastbaren Beleg.
+4. **„Energie am höchsten beim Eisprung“** abgeschwächt zu „viele berichten“ – die Datenlage ist dünn.
+5. **Stimmung:** Jetzt beide Seiten belegt (Pierson 2021 Durchschnitt vs. Romans 2012 Einzelfall).
+6. **„Überfällig“** wird dem Partner nur noch in der ausführlichen Stufe mitgeteilt (sensibel).
+7. Perioden-Start merkt jetzt die erwarteten Folgetage vor; vorher musste jeder Tag einzeln eingetragen werden.
+8. Lange keine Periode eingetragen → freundlicher Hinweis statt unsinniger Prognose.
+9. Signal-Hinweis entfernt; Versand per WhatsApp/SMS/iMessage und Automatik ergänzt.
 
 ## 6. Design
 
-- Bild: Ebbe und Flut – der Zyklus als wiederkehrende Gezeiten, nicht als rosa Blümchen-App.
-- Farben: kühles Perlgrau `#EDF0EF` als Grund, Tiefsee-Schiefer `#1C2A32` als Schrift,
-  Phasenfarben mit Bedeutung: Blut-Rose `#B8324A` (Periode), Algengrün `#3E8C77`
-  (Follikel), Sonnengold `#D99A1E` (Eisprung), Abendviolett `#6A5898` (Luteal),
-  Dämmerblau `#4A6A8C` (prämenstruell).
-- Schrift: Palatino-Familie für Überschriften und Zahlen, Systemschrift für Text – keine
-  Webfonts, damit keine einzige externe Anfrage nötig ist.
-- Ein einziges auffälliges Element: der Gezeitenring. Alles andere ruhig.
+- Schrift: **Nunito** (rund, freundlich, sehr gut lesbar), lokal eingebunden.
+- Farben: Lavendel-Grund `#F6F1FA`, weiße Karten, Aubergine `#3B2652` für Text und Hauptknöpfe.
+  Phasenfarben mit Bedeutung, geprüft auf Farbsehschwäche: Periode `#B0234A`, Follikel `#13A38B`,
+  Eisprung `#B07A00`, Luteal `#3F6FD8`, vor der Periode `#8E3FA8`. Dunkelmodus mit eigenen, geprüften Tönen.
+- Handy: Navigation unten mit großem „+“ zum Eintragen. Desktop: Seitenleiste und zwei Spalten.
+- Emojis als freundliche Orientierung, Wellen-Motiv („Gezeiten“) in der Zyklus-Karte.
 
-## 7. Grenzen (in der App sichtbar)
+## 7. Grenzen
 
-- Keine Verhütungsmethode und kein Medizinprodukt; Prognosen sind Schätzungen.
-- Tägliche Partner-Nachrichten werden nicht automatisch verschickt (das ginge nur mit Server,
-  was dem Datenschutzziel widerspricht).
-
-## 8. Fertig ist es, wenn
-
-- Alle Logik-Tests grün sind.
-- Einrichtung, Eintrag, Kalender, Wissen, Partner-Nachricht, Muster, PIN-Sperre,
-  Export/Import im Browser durchgespielt wurden, ohne Konsolenfehler.
-- Die App ohne Netzwerk weiterläuft.
-
----
-
-## Prüfung des Prompts (was gegenüber der Idee geändert wurde und warum)
-
-1. **„Wie meine Stimmung sein sollte“ → „was typisch ist + dein eigenes Muster“.** Studien
-   zeigen große individuelle Unterschiede (Romans 2012). Eine App, die vorschreibt, wie man
-   sich fühlen soll, wäre wissenschaftlich falsch. Darum lernt die App aus den Einträgen.
-2. **Automatische Nachricht an den Freund → Ein-Tipp-Versand über Signal.** Automatischer
-   Versand braucht einen Server, der die Gesundheitsdaten sieht. Das Teilen-Menü + Signal ist
-   Ende-zu-Ende-verschlüsselt und die Person behält die Kontrolle.
-3. **Eigener Name und eigenes Design** statt Nachbau von Flow.
-4. **Ergänzt:** PIN-Verschlüsselung, Detailstufen für den Partner, Ausblick bis Zyklusende,
-   Arztbericht, FIGO-Gesundheitshinweise, Kalender-Erinnerung ohne Server, Export/Backup,
-   Offline-Modus, Hinweis „keine Verhütung“.
+- Kein Medizinprodukt und keine Verhütungsmethode.
+- Automatischer Versand braucht die Automatik des Handys; iOS kann je nach Version einmalig nachfragen,
+  WhatsApp lässt sich nicht voll automatisch bedienen (SMS/iMessage schon).
