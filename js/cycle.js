@@ -65,12 +65,13 @@ function mean(values) {
  * Leitet die Kennzahlen ab, mit denen vorhergesagt wird.
  * Nutzt die letzten bis zu 6 Zyklen; ohne Verlauf die Angaben aus der Einrichtung.
  */
-export function cycleProfile(periodDays, settings) {
+export function cycleProfile(periodDays, settings, today) {
   const periods = groupPeriods(periodDays);
   const lengths = cycleLengths(periods).map((c) => c.length);
   const recent = lengths.slice(-6);
-  // Laufende Periode zählt bei der Periodendauer nicht mit, wenn sie erst 1 Tag alt ist
-  const finished = periods.filter((p) => p.length > 1).slice(-6);
+  // Für die Periodendauer zählen nur abgeschlossene Perioden: keine 1-Tages-Einträge und keine,
+  // die noch läuft oder vorgemerkte Tage in der Zukunft enthält.
+  const finished = periods.filter((p) => p.length > 1 && (!today || p.end < today)).slice(-6);
   const cycleLength = recent.length ? Math.round(mean(recent)) : settings.cycleLength;
   const periodLength = finished.length ? Math.round(mean(finished.map((p) => p.length))) : settings.periodLength;
   return {
@@ -169,7 +170,8 @@ export function statusFor(dateISO, profile, today = dateISO) {
 export function isPredictedPeriod(dateISO, profile, today) {
   if (dateISO <= today) return false;
   const s = statusFor(dateISO, profile, today);
-  return !!s && s.predicted && s.cycleDay <= profile.periodLength;
+  // Auch die restlichen Tage einer gerade begonnenen Periode gelten als erwartet
+  return !!s && !s.overdue && s.cycleDay <= profile.periodLength;
 }
 
 /** Kommende Tage bis zum Ende des aktuellen Zyklus (inkl. heute). */

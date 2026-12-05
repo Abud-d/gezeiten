@@ -10,7 +10,8 @@ const at = (date) => statusFor(date, prof, '2026-12-10');
 
 test('Tag 1 der Periode: Hinweis auf Schmerzen und Fürsorge', () => {
   const m = partnerMessage({ name: 'Lena', partnerName: 'Jonas', status: at('2026-12-10'), tone: 'liebevoll' });
-  assert.match(m, /^Hey Jonas 💛/);
+  assert.match(m, /^Hallo Jonas,/);
+  assert.doesNotMatch(m, /\p{Extended_Pictographic}/u, 'keine Emojis in Nachrichten');
   assert.match(m, /Lena ist an Tag 1 ihrer Periode/);
   assert.match(m, /Schmerzen sind jetzt oft am stärksten/);
 });

@@ -49,6 +49,13 @@ test('Standard-Lutealphase ist 13 Tage (Bull 2019, Fehring 2006)', () => {
   assert.equal(cycleProfile(['2026-12-01'], { cycleLength: 28, periodLength: 5 }).lutealLength, 13);
 });
 
+test('Laufende oder vorgemerkte Periode verfälscht die Periodendauer nicht', () => {
+  const days = [...range('2026-10-01', 3), ...range('2026-10-29', 3), ...range('2026-11-26', 5)];
+  // Die letzte Periode reicht bis 30.11. (vorgemerkt), heute ist der 27.11.
+  assert.equal(cycleProfile(days, settings, '2026-11-27').periodLength, 3);
+  assert.equal(cycleProfile(days, settings).periodLength, 4);
+});
+
 test('Phasen bei 28-Tage-Zyklus', () => {
   const prof = { cycleLength: 28, periodLength: 5, lutealLength: 13 };
   assert.equal(ovulationDay(prof), 15);
@@ -84,6 +91,12 @@ test('Zukünftige Zyklen werden vorhergesagt', () => {
   assert.equal(isPredictedPeriod('2027-01-12', prof, '2026-12-12'), false);
   assert.equal(isPredictedPeriod('2027-02-04', prof, '2026-12-12'), true);
   assert.equal(isPredictedPeriod('2026-12-11', prof, '2026-12-12'), false);
+});
+
+test('Restliche Tage einer gerade begonnenen Periode gelten als erwartet', () => {
+  const prof = cycleProfile(['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-29'], settings, '2026-11-29');
+  assert.equal(isPredictedPeriod('2026-11-30', prof, '2026-11-29'), true);
+  assert.equal(isPredictedPeriod('2026-12-04', prof, '2026-11-29'), false);
 });
 
 test('Überfällige Periode wird erkannt und Prognose verschiebt sich', () => {

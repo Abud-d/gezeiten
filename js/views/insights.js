@@ -2,17 +2,17 @@
 import { addDays, cycleLengths, personalPattern, cycleDayAverages, smooth, phaseForDay, statusFor, PHASES } from '../cycle.js';
 import { PHASE_INFO, FACTS, RESEARCH, FAQ, SOURCES, FLOW } from '../science.js';
 import { state, today, profile, rerender } from '../state.js';
-import { esc, fmt, num, plural, ICON } from '../ui.js';
+import { esc, fmt, num, plural, icon } from '../ui.js';
 import { hintsCard } from './today.js';
 
 export function renderInsights(main) {
   const tab = state.insightsTab;
   main.innerHTML = `
     <section class="view">
-      <div class="view-head"><h1>Einblicke</h1><p>${tab === 'muster' ? 'Was deine Einträge über dich verraten.' : 'Was die Forschung über den Zyklus weiß.'}</p></div>
+      <div class="view-head"><h1>Einblicke</h1><p>${tab === 'muster' ? 'Auswertung deiner Einträge' : 'Grundlagen und Studienlage'}</p></div>
       <div class="seg" role="tablist" aria-label="Bereich wählen">
-        <label><input type="radio" name="itab" value="muster" ${tab === 'muster' ? 'checked' : ''}><span>📈 Meine Muster</span></label>
-        <label><input type="radio" name="itab" value="wissen" ${tab === 'wissen' ? 'checked' : ''}><span>📚 Wissen</span></label>
+        <label><input type="radio" name="itab" value="muster" ${tab === 'muster' ? 'checked' : ''}><span>Meine Muster</span></label>
+        <label><input type="radio" name="itab" value="wissen" ${tab === 'wissen' ? 'checked' : ''}><span>Wissen</span></label>
       </div>
       ${tab === 'muster' ? patterns() : knowledge()}
     </section>`;
@@ -40,10 +40,10 @@ function patterns() {
 
   return `
     <div class="stats">
-      <div class="stat"><span class="si" aria-hidden="true">🔄</span><span class="sv">${avg ?? prof.cycleLength}<small>Tage</small></span><span class="sl">Zykluslänge im Schnitt${avg ? '' : ' (deine Angabe)'}</span></div>
-      <div class="stat"><span class="si" aria-hidden="true">🩸</span><span class="sv">${prof.periodLength}<small>Tage</small></span><span class="sl">Periodendauer im Schnitt</span></div>
-      <div class="stat"><span class="si" aria-hidden="true">↔️</span><span class="sv">${spread ?? '–'}${spread != null ? '<small>Tage</small>' : ''}</span><span class="sl">Schwankung der Zykluslänge</span></div>
-      <div class="stat"><span class="si" aria-hidden="true">📝</span><span class="sv">${entryCount}</span><span class="sl">Tage eingetragen</span></div>
+      <div class="stat"><span class="si">${icon('cycle')}</span><span class="sv">${avg ?? prof.cycleLength}<small>Tage</small></span><span class="sl">Zykluslänge im Schnitt${avg ? '' : ' (deine Angabe)'}</span></div>
+      <div class="stat"><span class="si">${icon('drop')}</span><span class="sv">${prof.periodLength}<small>Tage</small></span><span class="sl">Periodendauer im Schnitt</span></div>
+      <div class="stat"><span class="si">${icon('range')}</span><span class="sv">${spread ?? '–'}${spread != null ? '<small>Tage</small>' : ''}</span><span class="sl">Schwankung der Zykluslänge</span></div>
+      <div class="stat"><span class="si">${icon('note')}</span><span class="sv">${entryCount}</span><span class="sl">Tage eingetragen</span></div>
     </div>
 
     <div class="cols">
@@ -66,9 +66,9 @@ function patterns() {
         </article>
         ${hintsCard(prof)}
         <article class="card soft">
-          <div class="card-head"><h2><span class="card-icon">🩺</span>Für deinen Arzttermin</h2></div>
+          <div class="card-head"><h2>${icon('stethoscope')}Für deinen Arzttermin</h2></div>
           <p class="ink2">Ein übersichtlicher Bericht mit Zyklusverlauf und Symptomtagebuch der letzten vier Monate. Er entsteht nur auf deinem Gerät – speichere ihn als PDF oder drucke ihn aus.</p>
-          <button class="btn primary" style="margin-top:12px" data-act="report">${ICON.download} Bericht erstellen</button>
+          <button class="btn primary" style="margin-top:12px" data-act="report">${icon('download')}Bericht erstellen</button>
         </article>
       </div>
     </div>`;
@@ -94,7 +94,7 @@ function barChart(lengths) {
       <text class="axis" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${fmt(c.start, { day: 'numeric', month: 'numeric' })}</text></g>`;
   }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Zykluslängen der letzten ${n} Zyklen">${normal}${grid}${bars}</svg>
-    <details class="more"><summary>Als Tabelle anzeigen</summary>
+    <details class="more"><summary>Als Tabelle anzeigen${icon('down')}</summary>
       <table style="width:100%;border-collapse:collapse">${lengths.map((c) => `<tr><td style="padding:6px 0">${fmt(c.start, { day: 'numeric', month: 'long', year: 'numeric' })}</td><td style="text-align:right;font-weight:800">${c.length} Tage</td></tr>`).join('')}</table>
     </details>`;
 }
@@ -219,22 +219,22 @@ function knowledge() {
       ${FACTS.map((f) => `<div class="fact"><span class="fv">${f.value}<small>${f.unit}</small></span><p>${esc(f.text)}</p><a href="${SOURCES[f.source].url}" target="_blank" rel="noopener noreferrer">Quelle</a></div>`).join('')}
     </div>
 
-    <h2 style="margin:8px 4px 0">Die Phasen deines Zyklus</h2>
-    <p class="ink2" style="margin:0 4px">Tippe auf eine Phase, um mehr zu erfahren.</p>
+    <div class="group-title">Die Phasen des Zyklus</div>
+    
     <div class="cols">
       <div>${PHASES.slice(0, 3).map(phaseCard).join('')}</div>
       <div>${PHASES.slice(3).map(phaseCard).join('')}</div>
     </div>
 
-    <h2 style="margin:8px 4px 0">Was die Forschung sagt</h2>
+    <div class="group-title">Studienlage</div>
     <div class="cols">
       <div>${RESEARCH.slice(0, 2).map(researchCard).join('')}</div>
       <div>${RESEARCH.slice(2).map(researchCard).join('')}</div>
     </div>
 
     <article class="card faq">
-      <div class="card-head"><h2><span class="card-icon">💬</span>Häufige Fragen</h2></div>
-      ${FAQ.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}
+      <div class="card-head"><h2>${icon('chat')}Häufige Fragen</h2></div>
+      ${FAQ.map((f) => `<details><summary>${esc(f.q)}${icon('down')}</summary><p>${esc(f.a)}</p></details>`).join('')}
     </article>
 
     <p class="hint center">Gezeiten ist kein Medizinprodukt und keine Verhütungsmethode. Bei starken Schmerzen, sehr starker Blutung oder Unsicherheit: bitte zur Frauenärztin.</p>`;
@@ -242,14 +242,14 @@ function knowledge() {
 
 function phaseCard(p) {
   const i = PHASE_INFO[p];
-  const tile = (icon, title, x) => `<div class="mini-tile"><span class="ti" aria-hidden="true">${icon}</span><div><strong>${title}: ${esc(x.label)}</strong><p>${esc(x.text)}</p></div></div>`;
+  const tile = (ic, title, x) => `<div class="mini-tile">${icon(ic)}<div><strong>${title}: ${esc(x.label)}</strong><p>${esc(x.text)}</p></div></div>`;
   return `<details class="card phase-card" data-phase="${p}">
-    <summary><span class="pc-emoji" aria-hidden="true">${i.emoji}</span><span class="pc-title"><strong>${esc(i.name)}</strong><span>${esc(i.headline)}</span></span>${ICON.down}</summary>
+    <summary><span class="row-icon phase">${icon(`phase-${p}`)}</span><span class="pc-title"><strong>${esc(i.name)}</strong><span>${esc(i.headline)}</span></span>${icon('down')}</summary>
     <div class="pc-body">
       <p>${esc(i.hormones)}</p>
-      <div class="mini-tiles">${tile('⚡', 'Energie', i.tiles.energy)}${tile('💭', 'Stimmung', i.tiles.mood)}${tile('🌿', 'Körper', i.tiles.body)}</div>
-      <div><h3 style="margin-bottom:10px">Das kann dir guttun</h3><ul class="care">${i.care.map((c) => `<li><span class="ci" aria-hidden="true">${c.icon}</span><span>${esc(c.text)}</span></li>`).join('')}</ul></div>
-      <details class="more"><summary>Quellen</summary>${srcLinks(i.sources)}</details>
+      <div class="mini-tiles">${tile('energy', 'Energie', i.tiles.energy)}${tile('mood', 'Stimmung', i.tiles.mood)}${tile('body', 'Körper', i.tiles.body)}</div>
+      <div><h3 style="margin-bottom:10px">Das kann dir guttun</h3><ul class="care">${i.care.map((c) => `<li>${icon(c.icon)}<span>${esc(c.text)}</span></li>`).join('')}</ul></div>
+      <details class="more"><summary>Quellen${icon('down')}</summary>${srcLinks(i.sources)}</details>
     </div>
   </details>`;
 }
@@ -258,7 +258,7 @@ function researchCard(r) {
   return `<article class="card">
     <h3 style="margin-bottom:8px">${esc(r.title)}</h3>
     <p class="ink2">${esc(r.text)}</p>
-    <details class="more"><summary>Quellen</summary>${srcLinks(r.sources)}</details>
+    <details class="more"><summary>Quellen${icon('down')}</summary>${srcLinks(r.sources)}</details>
   </article>`;
 }
 

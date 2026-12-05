@@ -3,8 +3,16 @@ import { addDays } from '../cycle.js';
 import { RESEARCH } from '../science.js';
 import { partnerMessage, buildPlan, TONES, DETAILS } from '../messages.js';
 import { state, today, profile, statusToday, persist, rerender } from '../state.js';
-import { esc, fmt, toast, download, initial, ICON } from '../ui.js';
+import { esc, fmt, toast, download, initial, icon, openExternalApp } from '../ui.js';
 import { openEntry } from './entry.js';
+
+/** Nummer in internationales Format bringen: „0170 …“ → „+49170…“, „0049…“ → „+49…“. */
+export function normalizePhone(raw = '') {
+  let p = raw.replace(/[^\d+]/g, '');
+  if (p.startsWith('00')) p = `+${p.slice(2)}`;
+  else if (p.startsWith('0')) p = `+49${p.slice(1)}`;
+  return p;
+}
 
 const isApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 
@@ -38,8 +46,8 @@ export function renderPartner(main) {
   main.innerHTML = `
     <section class="view">
       <div class="partner-head">
-        <span class="avatar" aria-hidden="true">${esc(initial(st.partnerName || '♡'))}</span>
-        <div><h1>Für ${esc(pName)}</h1><p class="muted" style="margin:0">Damit er weiß, wie es dir geht – ohne dass du es erklären musst.</p></div>
+        <span class="avatar" aria-hidden="true">${st.partnerName ? esc(initial(st.partnerName)) : icon('user')}</span>
+        <div><h1>Für ${esc(pName)}</h1><p class="muted" style="margin:0">Eine kurze Nachricht, wie es dir heute geht.</p></div>
       </div>
 
       ${st.partnerName ? '' : `
@@ -55,18 +63,18 @@ export function renderPartner(main) {
       <div class="cols">
         <div>
           <article class="card">
-            <div class="card-head"><h2>Heutige Nachricht</h2>${entry ? '<span class="tag">✓ mit Eintrag</span>' : ''}</div>
+            <div class="card-head"><h2>Heutige Nachricht</h2>${entry ? '<span class="tag">mit Tageseintrag</span>' : ''}</div>
             <div class="chat" data-phase="${s?.phase ?? 'luteal'}">
               <span class="day">Heute</span>
               <div class="bubble" id="bubble">${msg ? esc(msg) : 'Trag zuerst deine Periode ein, dann erscheint hier deine Nachricht.'}</div>
               <span class="bubble-meta">Vorschau · wird erst gesendet, wenn du es willst</span>
             </div>
-            ${!entry && s ? `<button class="btn outline block" style="margin-top:14px" data-act="entry">🙂 Erst eintragen, wie es mir geht</button>` : ''}
+            ${!entry && s ? `<button class="btn block" style="margin-top:12px" data-act="entry">${icon('plus')}Befinden für heute eintragen</button>` : ''}
           </article>
 
           <article class="card">
             <div class="section-title">Tonfall</div>
-            <div class="seg">${TONES.map((t) => `<label><input type="radio" name="tone" value="${t.id}" ${st.partnerTone === t.id ? 'checked' : ''}><span><span aria-hidden="true">${t.emoji}</span>${t.label}</span></label>`).join('')}</div>
+            <div class="seg">${TONES.map((t) => `<label><input type="radio" name="tone" value="${t.id}" ${st.partnerTone === t.id ? 'checked' : ''}><span>${icon(t.icon)}${t.label}</span></label>`).join('')}</div>
             <div class="section-title" style="margin-top:18px">Wie viel möchtest du teilen?</div>
             <div class="seg">${DETAILS.map((d) => `<label><input type="radio" name="detail" value="${d.id}" ${st.partnerDetail === d.id ? 'checked' : ''}><span>${d.label}<small>${d.hint}</small></span></label>`).join('')}</div>
             <label class="field" style="margin-top:18px"><span>Persönlicher Zusatz <small class="muted">(optional)</small></span>
@@ -78,10 +86,10 @@ export function renderPartner(main) {
           <article class="card">
             <div class="section-title">Jetzt senden</div>
             <div class="send-grid">
-              <button class="btn whatsapp" data-act="whatsapp">${ICON.whatsapp} WhatsApp</button>
-              <button class="btn primary" data-act="sms">${ICON.sms} ${isApple() ? 'iMessage / SMS' : 'SMS'}</button>
-              ${typeof navigator.share === 'function' ? `<button class="btn outline" data-act="share">${ICON.share} Andere App</button>` : ''}
-              <button class="btn outline" data-act="copy">${ICON.copy} Kopieren</button>
+              <button class="btn whatsapp" data-act="whatsapp">${icon('whatsapp')}WhatsApp</button>
+              <button class="btn primary" data-act="sms">${icon('sms')}${isApple() ? 'iMessage / SMS' : 'SMS'}</button>
+              ${typeof navigator.share === 'function' ? `<button class="btn" data-act="share">${icon('share')}Teilen</button>` : ''}
+              <button class="btn" data-act="copy">${icon('copy')}Kopieren</button>
             </div>
             <p class="hint" style="margin-top:12px">Die App öffnet sich mit dem fertigen Text${st.partnerPhone ? ` und ${esc(st.partnerName)} als Empfänger` : ''} – du tippst nur noch auf Senden.${st.partnerPhone ? '' : ' Hinterlege seine Nummer in den Einstellungen, dann ist er direkt ausgewählt.'}</p>
           </article>
@@ -90,7 +98,7 @@ export function renderPartner(main) {
         <div>
           ${autoCard(ps, pName)}
           <article class="card soft">
-            <h3 style="margin-bottom:8px">💞 ${esc(RESEARCH[3].title)}</h3>
+            <h3 style="margin-bottom:8px">${esc(RESEARCH[3].title)}</h3>
             <p class="ink2">${esc(RESEARCH[3].text)}</p>
           </article>
         </div>
@@ -102,20 +110,20 @@ export function renderPartner(main) {
 
 function autoCard(ps, pName) {
   const status = {
-    none: '<div class="plan-status">📭 Noch kein Plan gespeichert.</div>',
-    ok: `<div class="plan-status">✅ Plan aktiv bis ${ps.p ? fmt(ps.p.until) : ''}.</div>`,
-    expired: '<div class="plan-status">⚠️ Dein Plan ist abgelaufen – speichere einen neuen.</div>',
-    outdated: '<div class="plan-status">🔄 Deine Periode hat neu begonnen – speichere den Plan neu, damit die Nachrichten stimmen.</div>',
+    none: `<div class="plan-status">${icon('info')}Noch kein Plan gespeichert.</div>`,
+    ok: `<div class="plan-status ok">${icon('check')}Plan aktiv bis ${ps.p ? fmt(ps.p.until) : ''}.</div>`,
+    expired: `<div class="plan-status warn">${icon('alert')}Der Plan ist abgelaufen. Speichere einen neuen.</div>`,
+    outdated: `<div class="plan-status warn">${icon('cycle')}Ein neuer Zyklus hat begonnen. Speichere den Plan neu, damit die Nachrichten stimmen.</div>`,
   }[ps.kind];
   return `<article class="card">
-    <div class="card-head"><h2><span class="card-icon">⏰</span>Jeden Tag automatisch</h2></div>
-    <p class="ink2">Ja, das geht – ganz ohne Server. Gezeiten erstellt einen <strong>Nachrichtenplan</strong> für die nächsten 5 Wochen. Die Automatik deines Handys liest daraus jeden Morgen die passende Nachricht und schickt sie an ${esc(pName)}.</p>
+    <div class="card-head"><h2>${icon('clock')}Automatisch jeden Tag</h2></div>
+    <p class="ink2">Ohne Server: Gezeiten erstellt einen <strong>Nachrichtenplan</strong> für die nächsten 5 Wochen. Die Automatisierung deines Handys liest daraus jeden Morgen die passende Nachricht und schickt sie an ${esc(pName)}.</p>
     ${status}
-    <button class="btn primary block" style="margin-top:14px" data-act="plan">${ICON.download} Nachrichtenplan speichern</button>
+    <button class="btn primary block" style="margin-top:14px" data-act="plan">${icon('download')}Nachrichtenplan speichern</button>
 
     <div class="seg" style="margin-top:18px" role="tablist">
-      <label><input type="radio" name="os" value="ios" ${isApple() ? 'checked' : ''}><span>📱 iPhone</span></label>
-      <label><input type="radio" name="os" value="android" ${isApple() ? '' : 'checked'}><span>🤖 Android</span></label>
+      <label><input type="radio" name="os" value="ios" ${isApple() ? 'checked' : ''}><span>${icon('apple')}iPhone</span></label>
+      <label><input type="radio" name="os" value="android" ${isApple() ? '' : 'checked'}><span>${icon('android')}Android</span></label>
     </div>
     <div id="guide-ios" ${isApple() ? '' : 'hidden'} style="margin-top:16px">
       <ol class="steps">
@@ -135,7 +143,7 @@ function autoCard(ps, pName) {
       </ol>
       <p class="hint" style="margin-top:14px">WhatsApp lässt sich auf Android nicht offiziell automatisch bedienen – SMS funktioniert zuverlässig.</p>
     </div>
-    <details class="more"><summary>Gut zu wissen</summary>
+    <details class="more"><summary>Gut zu wissen${icon('down')}</summary>
       <p class="ink2">Der Plan beruht auf deiner Zyklus-Prognose. Wie es dir wirklich geht, weiß er nicht – für persönliche Nachrichten nutze „Jetzt senden“. Speichere den Plan neu, wenn deine Periode beginnt (Datei einfach ersetzen), dann bleibt alles aktuell.</p>
     </details>
   </article>`;
@@ -178,12 +186,12 @@ function bind(main) {
     if (act === 'entry') return openEntry(today());
     if (act === 'plan') return savePlan();
     if (!text) return toast('Trag zuerst deine Periode ein.');
-    const phone = (st.partnerPhone || '').replace(/[^\d+]/g, '');
+    const phone = normalizePhone(st.partnerPhone);
     if (act === 'whatsapp') {
-      location.href = `whatsapp://send?${phone ? `phone=${phone.replace('+', '')}&` : ''}text=${encodeURIComponent(text)}`;
+      openExternalApp(`whatsapp://send?${phone ? `phone=${phone.replace('+', '')}&` : ''}text=${encodeURIComponent(text)}`, 'WhatsApp ist auf diesem Gerät nicht installiert. Nutze „Kopieren“.');
     }
     if (act === 'sms') {
-      location.href = `sms:${phone}${isApple() ? '&' : '?'}body=${encodeURIComponent(text)}`;
+      openExternalApp(`sms:${phone}${isApple() ? '&' : '?'}body=${encodeURIComponent(text)}`, 'Auf diesem Gerät gibt es keine SMS-App. Nutze „Kopieren“.');
     }
     if (act === 'share') {
       try { await navigator.share({ text }); } catch { /* abgebrochen */ }

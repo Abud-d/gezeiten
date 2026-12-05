@@ -7,13 +7,16 @@
         content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F6F1FA">
-  <meta name="description" content="Gezeiten – dein Zyklus, nur auf deinem Gerät.">
+  <meta name="theme-color" content="#F3F4F5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gezeiten">
+  <meta name="description" content="Gezeiten – Zyklus-Tagebuch, das nur auf deinem Gerät speichert.">
   <title>Gezeiten</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon.svg">
-  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -21,39 +24,20 @@
 
   <header class="top" id="top" hidden>
     <a class="brand" href="#heute" aria-label="Gezeiten, zur Startseite">
-      <img src="icons/icon.svg" width="30" height="30" alt="">
+      <img src="icons/icon.svg" width="28" height="28" alt="">
       Gezeiten
     </a>
-    <div class="top-actions">
-      <button class="icon-btn" id="open-settings" type="button" aria-label="Einstellungen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      </button>
-    </div>
+    <button class="icon-btn" id="open-settings" type="button" aria-label="Einstellungen"><span data-icon="settings"></span></button>
   </header>
 
   <main id="main" tabindex="-1"></main>
 
   <nav class="tabs" id="tabs" aria-label="Bereiche" hidden>
-    <button type="button" data-view="heute">
-      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
-      Heute
-    </button>
-    <button type="button" data-view="kalender">
-      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="14.5" r="1.4" fill="currentColor"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor"/></svg></span>
-      Kalender
-    </button>
-    <button type="button" class="fab" data-action="new-entry" aria-label="Wie geht es dir? Eintrag für heute">
-      <span class="fab-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
-      Eintragen
-    </button>
-    <button type="button" data-view="einblicke">
-      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c3-1 4-9 8-9s5 6 8 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v16h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      Einblicke
-    </button>
-    <button type="button" data-view="partner">
-      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
-      Partner
-    </button>
+    <button type="button" data-view="heute"><span data-icon="home"></span>Heute</button>
+    <button type="button" data-view="kalender"><span data-icon="calendar"></span>Kalender</button>
+    <button type="button" class="add" data-action="new-entry"><span class="add-mark"><span data-icon="plus"></span></span>Eintragen</button>
+    <button type="button" data-view="einblicke"><span data-icon="insights"></span>Einblicke</button>
+    <button type="button" data-view="partner"><span data-icon="heart"></span>Partner</button>
   </nav>
 
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>

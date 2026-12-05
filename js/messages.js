@@ -6,9 +6,9 @@
 import { addDays, statusFor } from './cycle.js';
 
 export const TONES = [
-  { id: 'liebevoll', label: 'Liebevoll', emoji: '💛' },
-  { id: 'sachlich', label: 'Sachlich', emoji: '📋' },
-  { id: 'locker', label: 'Locker', emoji: '😄' },
+  { id: 'liebevoll', label: 'Liebevoll', icon: 'heart' },
+  { id: 'sachlich', label: 'Sachlich', icon: 'note' },
+  { id: 'locker', label: 'Locker', icon: 'spark' },
 ];
 
 export const DETAILS = [
@@ -21,8 +21,8 @@ const NEGATIVE = new Set(['gereizt', 'angespannt', 'traurig', 'ängstlich', 'unr
 const PRIVATE_SYMPTOMS = new Set(['Lust']); // wird nie geteilt
 
 const WEATHER = {
-  pain: '🌧️', down: '🌦️', good: '☀️',
-  'period-early': '🌧️', period: '🌥️', follikel: '🌤️', ovulation: '☀️', luteal: '⛅', prem: '🌦️',
+  pain: 'stürmisch', down: 'wechselhaft', good: 'sonnig',
+  'period-early': 'regnerisch', period: 'bewölkt', follikel: 'heiter', ovulation: 'sonnig', luteal: 'leicht bewölkt', prem: 'wechselhaft',
 };
 
 /** Statuszeilen je Lage: std = mit Phase, min = ohne Phase */
@@ -65,22 +65,22 @@ const TIPS = {
   pain: {
     liebevoll: ['Sei heute besonders lieb zu {n}: Wärmflasche, Tee und eine Umarmung helfen mehr, als du denkst.', 'Frag {n}, ob du ihr etwas besorgen kannst – Wärme, Schmerzmittel oder ihr Lieblingsessen.'],
     sachlich: ['Hilfreich: Wärmflasche, Schmerzmittel in Reichweite, ihr Aufgaben abnehmen.', 'Bitte heute Rücksicht nehmen und Pläne flexibel halten.'],
-    locker: ['Deine Mission: Wärmflasche befüllen, Snacks liefern, Sofa reservieren. 🫖', 'Heute bist du offiziell Chef der Wärmflasche. Viel Erfolg!'],
+    locker: ['Deine Mission: Wärmflasche befüllen, Snacks liefern, Sofa reservieren.', 'Heute bist du offiziell Chef der Wärmflasche. Viel Erfolg!'],
   },
   down: {
     liebevoll: ['Sei geduldig mit {n} und nimm gereizte Momente nicht persönlich. Zuhören hilft mehr als Lösungen.', 'Gib {n} heute etwas mehr Raum – und frag, was ihr guttut.'],
     sachlich: ['Am besten: zuhören, nichts persönlich nehmen, keine schwierigen Themen heute.', 'Etwas mehr Ruhe und Raum einplanen.'],
-    locker: ['Heute gilt: Zuhören > Ratschläge. Und Schokolade schadet nie. 🍫', 'Leichter Gegenwind heute – ein bisschen extra Geduld wirkt Wunder.'],
+    locker: ['Heute gilt: Zuhören > Ratschläge. Und Schokolade schadet nie.', 'Leichter Gegenwind heute – ein bisschen extra Geduld wirkt Wunder.'],
   },
   good: {
-    liebevoll: ['Ein schöner Tag für etwas Gemeinsames! 💛', 'Freu dich mit {n} – vielleicht passt heute ein spontanes Date.'],
+    liebevoll: ['Ein schöner Tag für etwas Gemeinsames.', 'Freu dich mit {n} – vielleicht passt heute ein spontanes Date.'],
     sachlich: ['Guter Tag für gemeinsame Pläne.', 'Passt gut für Unternehmungen.'],
-    locker: ['Sonnenschein-Alarm! Perfekt für ein Date. ☀️', 'Gute Laune voraus – nutzt sie!'],
+    locker: ['Beste Aussichten für ein Date.', 'Gute Laune voraus – nutzt sie!'],
   },
   'period-early': {
     liebevoll: ['Sei heute besonders geduldig und kümmere dich um {n}: Wärme, Tee und Ruhe tun jetzt gut.', 'Nimm {n} heute ein paar Aufgaben ab und plant einen ruhigen Abend.'],
     sachlich: ['Hilfreich: Wärmflasche, Ruhe, Aufgaben abnehmen.', 'Heute lieber keine großen Pläne.'],
-    locker: ['Couch statt Action – und du übernimmst den Tee-Service. 🫖', 'Heute ist Kuscheldecken-Wetter. Du weißt, was zu tun ist.'],
+    locker: ['Couch statt Action – und du übernimmst den Tee-Service.', 'Heute ist Kuscheldecken-Wetter. Du weißt, was zu tun ist.'],
   },
   period: {
     liebevoll: ['Ein ruhiger Abend und etwas Fürsorge kommen bei {n} gerade gut an.', 'Eine kleine Aufmerksamkeit freut {n} heute bestimmt.'],
@@ -90,29 +90,29 @@ const TIPS = {
   follikel: {
     liebevoll: ['Ein guter Zeitpunkt für Pläne, Sport oder etwas Neues zu zweit.', 'Vielleicht habt ihr Lust auf eine gemeinsame Unternehmung?'],
     sachlich: ['Gute Zeit für gemeinsame Pläne.', 'Passt gut für Aktivitäten.'],
-    locker: ['Aufwärtstrend! Zeit, mal wieder was zu unternehmen. 🚲', 'Energie lädt – plant was Schönes.'],
+    locker: ['Aufwärtstrend! Zeit, mal wieder was zu unternehmen.', 'Energie lädt – plant was Schönes.'],
   },
   ovulation: {
     liebevoll: ['Ein guter Tag für ein Date oder etwas Aktives zu zweit.', 'Nutzt die gute Energie – vielleicht ein Ausflug zusammen?'],
     sachlich: ['Gute Zeit für Aktivitäten zu zweit.', 'Passt gut für Unternehmungen.'],
-    locker: ['Hochdruckgebiet! Perfekt für ein Date. ☀️', 'Volle Akkus – raus mit euch!'],
+    locker: ['Hochdruckgebiet: perfekt für ein Date.', 'Volle Akkus – raus mit euch!'],
   },
   luteal: {
     liebevoll: ['Ein gemütlicher Abend mit gutem Essen passt jetzt gut.', 'Plant lieber etwas Ruhiges – Film, Kochen, Spaziergang.'],
     sachlich: ['Eher ruhige Pläne einplanen.', 'Gemütlicher Abend passt gut.'],
-    locker: ['Gemütlichkeits-Saison: Kochen, Film, Decke. 🍝', 'Leicht bewölkt, sehr gemütlich – perfekt fürs Sofa.'],
+    locker: ['Gemütlichkeits-Saison: Kochen, Film, Decke.', 'Leicht bewölkt, sehr gemütlich – perfekt fürs Sofa.'],
   },
   prem: {
     liebevoll: ['Sei geduldig mit {n} und nimm gereizte Momente nicht persönlich.', 'Kleine Gesten zählen jetzt doppelt: ein Snack, eine Umarmung, zuhören.'],
     sachlich: ['Bitte geduldig sein und Konflikte vertagen.', 'Kleine Aufmerksamkeiten helfen.'],
-    locker: ['Wechselhaftes Wetter – Schokolade und Geduld griffbereit halten. 🍫', 'Achtung, leichte Gewitterneigung. Umarmungen helfen.'],
+    locker: ['Wechselhaftes Wetter – Schokolade und Geduld griffbereit halten.', 'Achtung, leichte Gewitterneigung. Umarmungen helfen.'],
   },
 };
 
 const OPENERS = {
-  liebevoll: (p) => (p ? `Hey ${p} 💛` : 'Hey 💛'),
+  liebevoll: (p) => (p ? `Hallo ${p},` : 'Hallo,'),
   sachlich: () => 'Kurzes Update für heute:',
-  locker: (p, n, key) => `${genitive(n)} Tageswetter ${WEATHER[key] ?? '🌤️'}`,
+  locker: (p, n, key) => `${genitive(n)} Tageswetter: ${WEATHER[key] ?? 'heiter'}`,
 };
 
 export function genitive(name) {

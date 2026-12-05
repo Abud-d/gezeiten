@@ -2,8 +2,11 @@
 import { addDays, toDate, statusFor, isPredictedPeriod } from '../cycle.js';
 import { PHASE_INFO, MOODS, FLOW } from '../science.js';
 import { state, today, profile, rerender, togglePeriodDay } from '../state.js';
-import { esc, fmt, fmtLong, ICON, toast } from '../ui.js';
+import { esc, fmtLong, icon, toast } from '../ui.js';
 import { openEntry } from './entry.js';
+
+// Stimmungspunkt im Kalender: gedämpft für schlechte, kräftig für gute Tage (eine Farbe, Helligkeit trägt den Wert)
+const MOOD_DOT = { 1: 'color-mix(in srgb, var(--ink) 25%, transparent)', 2: 'color-mix(in srgb, var(--ink) 40%, transparent)', 3: 'color-mix(in srgb, var(--primary) 50%, transparent)', 4: 'color-mix(in srgb, var(--primary) 80%, transparent)', 5: 'var(--primary)' };
 
 export function renderCalendar(main) {
   const t = today();
@@ -32,41 +35,41 @@ export function renderCalendar(main) {
     if (iso === state.calSelected) cls.push('is-selected');
     if (iso > t) cls.push('is-future');
     const e = state.data.entries[iso];
-    const mood = e?.mood ? MOODS.find((x) => x.value === e.mood).emoji : '';
     if (e) bits.push('mit Eintrag');
-    cells.push(`<button type="button" class="${cls.join(' ')}" data-date="${iso}" aria-label="${bits.join(', ')}" aria-pressed="${iso === state.calSelected}"><span class="n">${d}</span>${mood ? `<span class="mood" aria-hidden="true">${mood}</span>` : ''}</button>`);
+    const dot = e ? `<span class="md" style="--md:${e.mood ? MOOD_DOT[e.mood] : 'var(--muted)'}" aria-hidden="true"></span>` : '';
+    cells.push(`<button type="button" class="${cls.join(' ')}" data-date="${iso}" aria-label="${bits.join(', ')}" aria-pressed="${iso === state.calSelected}"><span class="n">${d}</span>${dot}</button>`);
   }
   const monthName = first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const isCurrent = m === `${t.slice(0, 7)}-01`;
 
   main.innerHTML = `
     <section class="view">
-      <div class="view-head"><h1>Kalender</h1><p>Tippe auf einen Tag, um ihn anzusehen oder etwas einzutragen.</p></div>
+      <div class="view-head"><h1>Kalender</h1></div>
       <div class="cols">
         <div>
           <article class="card cal-card">
             <div class="cal-head">
-              <button class="icon-btn plain" data-nav="-1" aria-label="Vorheriger Monat">${ICON.left}</button>
+              <button class="icon-btn plain" data-nav="-1" aria-label="Vorheriger Monat">${icon('left')}</button>
               <h2 aria-live="polite">${monthName}</h2>
-              <button class="icon-btn plain" data-nav="1" aria-label="Nächster Monat">${ICON.right}</button>
+              <button class="icon-btn plain" data-nav="1" aria-label="Nächster Monat">${icon('right')}</button>
             </div>
             <div class="cal-grid">
               ${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((w) => `<span class="cal-wd" aria-hidden="true">${w}</span>`).join('')}
               ${cells.join('')}
             </div>
-            ${isCurrent ? '' : '<div class="center" style="margin-top:12px"><button class="btn small outline" data-nav="0">Zurück zu heute</button></div>'}
+            ${isCurrent ? '' : '<div class="center" style="margin-top:10px"><button class="btn small" data-nav="0">Heute</button></div>'}
           </article>
           <div class="legend" aria-label="Legende">
             <span><i class="lg period"></i>Periode</span>
             <span><i class="lg predicted"></i>erwartet</span>
             <span><i class="lg fertile"></i>fruchtbar</span>
             <span><i class="lg ovulation"></i>Eisprung</span>
-            <span>🙂 Stimmung</span>
+            <span><i class="lg entry"></i>Eintrag</span>
           </div>
         </div>
         <div>${dayPanel(state.calSelected, prof, t)}</div>
       </div>
-      <p class="hint center">Vorhersagen sind Schätzungen und ersetzen keine Verhütung.</p>
+      <p class="hint">Vorhersagen sind Schätzungen und ersetzen keine Verhütung.</p>
     </section>`;
 
   main.onclick = async (e) => {
@@ -74,7 +77,7 @@ export function renderCalendar(main) {
     if (nav) {
       const n = Number(nav.dataset.nav);
       if (n === 0) { state.calMonth = `${t.slice(0, 7)}-01`; state.calSelected = t; }
-      else { const d = toDate(state.calMonth); d.setUTCMonth(d.getUTCMonth() + n); state.calMonth = d.toISOString().slice(0, 10); }
+      else { const d = toDate(state.calMonth); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); state.calMonth = d.toISOString().slice(0, 10); }
       rerender();
       return;
     }
@@ -106,28 +109,30 @@ function dayPanel(date, prof, t) {
   let body;
   if (e) {
     const mood = MOODS.find((x) => x.value === e.mood);
-    const facts = [
-      mood && `${mood.emoji} ${mood.label}`,
-      e.energy && `⚡ Energie ${e.energy}/5`,
-      typeof e.pain === 'number' && `🌡️ Schmerz ${e.pain}/10`,
-      e.flow && `🩸 ${FLOW[e.flow]}`,
+    const rows = [
+      mood && [mood.icon, 'Stimmung', mood.label],
+      e.energy && ['energy', 'Energie', `${e.energy} von 5`],
+      typeof e.pain === 'number' && ['pain', 'Schmerz', `${e.pain} von 10`],
+      e.flow && ['drop', 'Blutung', FLOW[e.flow]],
+      e.sleep && ['sleep', 'Schlaf', ['', 'schlecht', 'okay', 'erholsam'][e.sleep]],
     ].filter(Boolean);
     const tags = [...(e.feelings ?? []), ...(e.symptoms ?? [])];
-    body = `<div class="chips">${facts.map((f) => `<span class="tag">${esc(f)}</span>`).join('')}${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}</div>
-      ${e.note ? `<p class="ink2" style="margin-top:12px">„${esc(e.note)}“</p>` : ''}`;
+    body = `<div class="facts" style="margin-bottom:${tags.length || e.note ? 10 : 0}px">${rows.map(([ic, k, v]) => `<span>${icon(ic)}${k}: ${esc(v)}</span>`).join('')}</div>
+      ${tags.length ? `<div class="chips">${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
+      ${e.note ? `<p class="ink2" style="margin-top:10px">„${esc(e.note)}“</p>` : ''}`;
   } else if (future) {
     body = `<p class="ink2">${info ? esc(info.intro) : 'Für diesen Tag gibt es noch keine Prognose.'}</p>`;
   } else {
-    body = '<p class="ink2">Für diesen Tag hast du noch nichts eingetragen.</p>';
+    body = '<p class="ink2">Kein Eintrag für diesen Tag.</p>';
   }
 
-  return `<article class="card day-panel" data-phase="${st?.phase ?? ''}">
-    <div class="dp-head"><h2>${date === t ? 'Heute' : fmtLong(date)}</h2></div>
+  return `<article class="card day-panel">
+    <div class="card-head"><h2>${date === t ? 'Heute' : fmtLong(date)}</h2></div>
     ${meta.length ? `<div class="dp-meta">${meta.join('')}</div>` : ''}
     ${body}
     ${future ? '' : `<div class="btn-row" style="margin-top:16px">
-      <button class="btn primary" data-act="edit">${e ? 'Eintrag bearbeiten' : 'Eintrag hinzufügen'}</button>
-      <button class="btn ${isPeriod ? 'outline' : 'rose'}" data-act="toggle-period">${isPeriod ? 'Kein Periodentag' : '🩸 Periodentag'}</button>
+      <button class="btn primary" data-act="edit">${icon(e ? 'note' : 'plus')}${e ? 'Bearbeiten' : 'Eintrag hinzufügen'}</button>
+      <button class="btn" data-act="toggle-period">${icon(isPeriod ? 'close' : 'drop')}${isPeriod ? 'Kein Periodentag' : 'Periodentag'}</button>
     </div>`}
   </article>`;
 }

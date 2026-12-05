@@ -1,7 +1,7 @@
 // Einstellungen als Sheet: Profil, Partner, Zyklus, Darstellung, PIN, Erinnerung, Daten.
 import * as store from '../store.js';
 import { state, today, persist, rerender, applyTheme } from '../state.js';
-import { esc, plural, openSheet, closeSheet, toast, download, clamp, ICON } from '../ui.js';
+import { esc, plural, openSheet, closeSheet, toast, download, clamp, icon } from '../ui.js';
 
 export function openSettings() {
   const s = state.data.settings;
@@ -9,16 +9,16 @@ export function openSettings() {
     <form class="sheet-inner" id="settings-form" novalidate>
       <header class="sheet-head">
         <div><h2 id="sheet-title">Einstellungen</h2><p>Alles bleibt auf diesem Gerät.</p></div>
-        <button class="icon-btn" type="button" data-close aria-label="Schließen">${ICON.close}</button>
+        <button class="icon-btn" type="button" data-close aria-label="Schließen">${icon('close')}</button>
       </header>
 
       <section class="set-group">
-        <h3><span class="card-icon">🙋‍♀️</span>Über dich</h3>
+        <h3>${icon('user')}Über dich</h3>
         <label class="field"><span>Dein Name</span><input name="name" value="${esc(s.name)}" maxlength="40"></label>
       </section>
 
       <section class="set-group">
-        <h3><span class="card-icon">💌</span>Partner</h3>
+        <h3>${icon('heart')}Partner</h3>
         <div class="row2">
           <label class="field"><span>Name</span><input name="partnerName" value="${esc(s.partnerName)}" maxlength="40"></label>
           <label class="field"><span>Handynummer</span><input name="partnerPhone" type="tel" inputmode="tel" value="${esc(s.partnerPhone)}" placeholder="+49 …"></label>
@@ -27,50 +27,50 @@ export function openSettings() {
       </section>
 
       <section class="set-group">
-        <h3><span class="card-icon">🔄</span>Dein Zyklus</h3>
+        <h3>${icon('cycle')}Dein Zyklus</h3>
         <div class="row2">
           <label class="field"><span>Zykluslänge</span><input name="cycleLength" type="number" min="18" max="50" value="${s.cycleLength}"></label>
           <label class="field"><span>Periodendauer</span><input name="periodLength" type="number" min="2" max="10" value="${s.periodLength}"></label>
         </div>
         <p class="hint">Startwerte in Tagen. Sobald zwei Zyklen eingetragen sind, rechnet Gezeiten mit deinen echten Durchschnittswerten.</p>
-        <details class="more"><summary>Für Fortgeschrittene</summary>
+        <details class="more"><summary>Erweitert${icon('down')}</summary>
           <label class="field"><span>Länge der Lutealphase</span><input name="lutealLength" type="number" min="9" max="17" value="${s.lutealLength}"></label>
           <p class="hint" style="margin-top:8px">Tage vom Eisprung bis zur Periode. Im Mittel 12–13 Tage (Bull 2019). Kennst du deinen Wert, z. B. aus Temperaturmessung, trag ihn hier ein.</p>
         </details>
       </section>
 
       <section class="set-group">
-        <h3><span class="card-icon">🎨</span>Darstellung</h3>
+        <h3>${icon('palette')}Darstellung</h3>
         <div class="seg">
-          ${[['light', '☀️ Hell'], ['dark', '🌙 Dunkel'], ['auto', '📱 Wie Gerät']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${s.theme === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+          ${[['light', 'Hell'], ['dark', 'Dunkel'], ['auto', 'System']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${s.theme === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
         </div>
       </section>
 
       <section class="set-group">
-        <h3><span class="card-icon">🔐</span>PIN-Schutz</h3>
+        <h3>${icon('shield')}PIN-Schutz</h3>
         <p class="ink2">${state.secret ? '<strong>Aktiv.</strong> Deine Daten sind mit AES-256 verschlüsselt.' : 'Mit einer PIN werden deine Daten verschlüsselt gespeichert. Ohne PIN kann sie niemand lesen – auch nicht, wer dein entsperrtes Handy in der Hand hat.'}</p>
         <p class="hint">Eine vergessene PIN lässt sich nicht zurücksetzen. Speichere vorher ein Backup.</p>
         <div class="btn-row">
-          <button class="btn ${state.secret ? 'outline' : 'primary'}" type="button" data-act="set-pin">${ICON.lock} ${state.secret ? 'PIN ändern' : 'PIN festlegen'}</button>
+          <button class="btn ${state.secret ? 'outline' : 'primary'}" type="button" data-act="set-pin">${icon('lock')}${state.secret ? 'PIN ändern' : 'PIN festlegen'}</button>
           ${state.secret ? '<button class="btn outline" type="button" data-act="lock">Jetzt sperren</button><button class="btn danger" type="button" data-act="remove-pin">PIN entfernen</button>' : ''}
         </div>
       </section>
 
       <section class="set-group">
-        <h3><span class="card-icon">⏰</span>Tägliche Erinnerung</h3>
+        <h3>${icon('clock')}Tägliche Erinnerung</h3>
         <p class="ink2">Ein täglicher Termin für deinen Kalender – mit neutralem Titel, ohne Gesundheitsdaten.</p>
         <div class="row2" style="align-items:end">
           <label class="field"><span>Uhrzeit</span><input type="time" name="reminderTime" value="${s.reminderTime}"></label>
-          <button class="btn outline" type="button" data-act="ics">${ICON.download} Termin laden</button>
+          <button class="btn outline" type="button" data-act="ics">${icon('download')}Termin laden</button>
         </div>
       </section>
 
       <section class="set-group">
-        <h3><span class="card-icon">💾</span>Deine Daten</h3>
+        <h3>${icon('save')}Deine Daten</h3>
         <p class="ink2">${plural(state.data.periodDays.length, 'Periodentag', 'Periodentage')} und ${plural(Object.keys(state.data.entries).length, 'Eintrag', 'Einträge')} – gespeichert nur auf diesem Gerät.</p>
         <div class="btn-row">
-          <button class="btn outline" type="button" data-act="export">${ICON.download} Backup speichern</button>
-          <label class="btn outline" style="cursor:pointer">📂 Backup laden<input type="file" accept="application/json,.json" data-act="import" hidden></label>
+          <button class="btn outline" type="button" data-act="export">${icon('download')}Backup speichern</button>
+          <label class="btn outline" style="cursor:pointer">${icon('upload')}Backup laden<input type="file" accept="application/json,.json" data-act="import" hidden></label>
         </div>
         <p class="hint">${state.secret ? 'Das Backup ist mit deiner PIN verschlüsselt.' : 'Tipp: Mit PIN wird auch das Backup verschlüsselt.'}</p>
         <button class="btn danger" type="button" data-act="wipe">Alle Daten löschen</button>
@@ -78,7 +78,7 @@ export function openSettings() {
 
       <p class="hint center">Gezeiten · Version 2 · kein Medizinprodukt, keine Verhütungsmethode<br>Keine Werbung, kein Tracking, keine Weitergabe von Daten.</p>
 
-      <footer class="sheet-foot"><button class="btn primary" type="submit">${ICON.check} Speichern</button></footer>
+      <footer class="sheet-foot"><button class="btn primary" type="submit">${icon('check')}Speichern</button></footer>
     </form>`);
 
   const form = document.getElementById('settings-form');
@@ -115,7 +115,7 @@ export function openSettings() {
       if (pin) {
         state.secret = await store.deriveKey(pin);
         await persist();
-        toast('PIN gesetzt – deine Daten sind jetzt verschlüsselt 🔐');
+        toast('PIN gesetzt. Deine Daten sind verschlüsselt.');
       }
       return openSettings();
     }
@@ -180,7 +180,7 @@ function askPin(title, twice = false) {
   return new Promise((resolve) => {
     openSheet(`
       <form class="sheet-inner" id="pin-form" autocomplete="off">
-        <header class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2><button class="icon-btn" type="button" data-cancel aria-label="Abbrechen">${ICON.close}</button></header>
+        <header class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2><button class="icon-btn" type="button" data-cancel aria-label="Abbrechen">${icon('close')}</button></header>
         <section class="set-group">
           <label class="field"><span>PIN (mindestens 4 Ziffern)</span><input name="p1" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="12" autofocus autocomplete="new-password"></label>
           ${twice ? '<label class="field"><span>PIN wiederholen</span><input name="p2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="12" autocomplete="new-password"></label>' : ''}
@@ -209,8 +209,8 @@ function reminderICS(time) {
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gezeiten//DE', 'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT', `UID:gezeiten-reminder-${start}@local`, `DTSTAMP:${stamp}`,
     `DTSTART:${start}T${h}${m}00`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY',
-    'SUMMARY:Kurz innehalten 🌙', 'DESCRIPTION:Tageseintrag in Gezeiten.',
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Kurz innehalten', 'TRIGGER:PT0M', 'END:VALARM',
+    'SUMMARY:Gezeiten: Tageseintrag', 'DESCRIPTION:Tageseintrag in Gezeiten.',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Tageseintrag', 'TRIGGER:PT0M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');
 }

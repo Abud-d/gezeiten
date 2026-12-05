@@ -18,7 +18,7 @@ export const go = (view, opts) => router(view, opts);
 export const rerender = () => router(state.view, { keepScroll: true });
 
 export const today = () => todayISO();
-export const profile = () => cycleProfile(state.data.periodDays, state.data.settings);
+export const profile = () => cycleProfile(state.data.periodDays, state.data.settings, today());
 export const statusToday = () => statusFor(today(), profile(), today());
 
 export async function persist() {
@@ -29,7 +29,7 @@ export function applyTheme() {
   const t = state.data?.settings.theme ?? 'light';
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#17111E' : '#F6F1FA');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111517' : '#F3F4F5');
 }
 
 /** Periode beginnt: heute + erwartete Folgetage vormerken (Folgetage lassen sich mit „Ist vorbei“ kürzen). */

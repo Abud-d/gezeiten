@@ -11,11 +11,22 @@ python -m http.server 5173 --bind 127.0.0.1
 
 Dann http://localhost:5173 öffnen. „Erst mit Beispieldaten ausprobieren“ zeigt die App mit vier Zyklen Testdaten.
 
-## Aufs Handy bringen
+## Aufs iPhone bringen
 
-Eine PWA braucht HTTPS. Die Dateien lassen sich kostenlos statisch hosten (z. B. GitHub Pages).
-Der Host liefert nur die App-Dateien aus – deine Zyklusdaten landen nie dort, weil die App keine Daten sendet
-(per Content-Security-Policy technisch blockiert). Danach im Browser „Zum Home-Bildschirm hinzufügen“.
+Ohne jede Veröffentlichung geht es auf dem iPhone nicht: iOS installiert Apps nur aus dem App Store, über TestFlight
+oder per Xcode von einem Mac, und Safari kann eine Web-App nur von einer HTTPS-Adresse auf den Home-Bildschirm legen.
+
+**Empfohlen – Web-App auf den Home-Bildschirm (kostenlos, ohne Mac):**
+
+1. Die Dateien statisch veröffentlichen, z. B. mit GitHub Pages. Dort liegen nur die App-Dateien; deine
+   Zyklusdaten bleiben auf dem iPhone, weil die App keine Daten sendet (per Content-Security-Policy blockiert).
+2. Die Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+3. Gezeiten startet dann mit eigenem Icon, ohne Browserleiste und funktioniert offline.
+
+**Echte App aus dem App Store / TestFlight:** braucht einen Mac mit Xcode und ein Apple-Entwicklerkonto (99 €/Jahr).
+Mit einer kostenlosen Apple-ID läuft eine selbst installierte App nur 7 Tage.
+
+Die App-Icons (PNG) erzeugt `node tools/make-icons.mjs`.
 
 ## Automatische Nachricht an den Partner – ohne Server
 

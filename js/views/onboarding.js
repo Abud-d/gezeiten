@@ -1,7 +1,7 @@
 // Einrichtung in kleinen, freundlichen Schritten.
 import { addDays } from '../cycle.js';
 import { state, today, persist, demoData } from '../state.js';
-import { esc, fmt, toast, LOGO, clamp } from '../ui.js';
+import { esc, fmt, toast, LOGO, clamp, icon } from '../ui.js';
 
 const draft = { name: '', lastStart: '', cycleLength: 28, periodLength: 5, partnerName: '', partnerPhone: '' };
 let step = 0;
@@ -18,15 +18,15 @@ export function renderOnboarding(main, done) {
       <div class="onb-hero">
         ${LOGO}
         <h1>Willkommen bei Gezeiten</h1>
-        <p>Dein Zyklus-Tagebuch, das dich versteht – und nur dir gehört.</p>
+        <p>Ein Zyklus-Tagebuch, das deine Daten auf deinem Gerät lässt.</p>
       </div>
-      <div class="benefits">
-        <div class="benefit"><span class="bi">🔒</span><div><strong>Bleibt bei dir</strong><span>Kein Konto, kein Server, keine Werbung. Alles liegt nur auf deinem Gerät.</span></div></div>
-        <div class="benefit"><span class="bi">🌙</span><div><strong>Versteh deinen Körper</strong><span>Phasen, Prognosen und dein persönliches Muster – auf Basis aktueller Studien.</span></div></div>
-        <div class="benefit"><span class="bi">💌</span><div><strong>Nimm deinen Partner mit</strong><span>Eine liebe Nachricht, damit er weiß, was du heute brauchst.</span></div></div>
-      </div>
-      <button class="btn primary block" data-next>Los geht’s</button>
-      <button class="link-btn" data-demo style="justify-self:center">Erst mit Beispieldaten ausprobieren</button>`;
+      <ul class="card flush list">
+        <li><span class="row-icon">${icon('lock')}</span><div class="row-main"><strong>Nur auf deinem Gerät</strong><span>Kein Konto, kein Server, keine Werbung.</span></div><span></span></li>
+        <li><span class="row-icon">${icon('book')}</span><div class="row-main"><strong>Auf Studien gestützt</strong><span>Phasen, Prognosen und dein persönliches Muster.</span></div><span></span></li>
+        <li><span class="row-icon">${icon('heart')}</span><div class="row-main"><strong>Partner einbeziehen</strong><span>Eine kurze Nachricht, wie es dir heute geht.</span></div><span></span></li>
+      </ul>
+      <button class="btn primary block" data-next>Einrichten</button>
+      <button class="link-btn" data-demo style="justify-self:center">Mit Beispieldaten ansehen</button>`;
   }
   if (step === 1) {
     body = `<form class="onb-step" id="onb-form">
@@ -70,11 +70,11 @@ export function renderOnboarding(main, done) {
   }
   if (step === 5) {
     body = `<div class="onb-hero">
-        <div style="font-size:4rem" aria-hidden="true">🌊</div>
-        <h1>Alles bereit, ${esc(draft.name)}!</h1>
-        <p>Schau jeden Tag kurz vorbei und trag ein, wie es dir geht. Je mehr du einträgst, desto besser lernt Gezeiten dein ganz persönliches Muster.</p>
+        ${LOGO}
+        <h1>Fertig eingerichtet</h1>
+        <p>Trag möglichst täglich ein, wie es dir geht, ${esc(draft.name)}. Nach einigen Wochen zeigt Gezeiten dein persönliches Muster.</p>
       </div>
-      <div class="benefit"><span class="bi">🔐</span><div><strong>Tipp: PIN einrichten</strong><span>In den Einstellungen kannst du deine Daten mit einer PIN verschlüsseln.</span></div></div>`;
+      <div class="card flush"><div class="row"><span class="row-icon">${icon('shield')}</span><div class="row-main"><strong>PIN einrichten</strong><span>In den Einstellungen kannst du deine Daten mit einer PIN verschlüsseln.</span></div><span></span></div></div>`;
   }
 
   const nextLabel = step === 5 ? 'Zur App' : step === 4 && !draft.partnerName ? 'Überspringen' : 'Weiter';
