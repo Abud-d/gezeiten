@@ -1,0 +1,15 @@
+{
+  "name": "Gezeiten – Zyklus privat",
+  "short_name": "Gezeiten",
+  "description": "Zyklus-Tagebuch, das alle Daten nur auf deinem Gerät speichert.",
+  "lang": "de",
+  "start_url": "./#heute",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E9EEEC",
+  "theme_color": "#E9EEEC",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
