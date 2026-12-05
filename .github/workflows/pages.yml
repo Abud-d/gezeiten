@@ -1,0 +1,48 @@
+# Veröffentlicht Gezeiten auf GitHub Pages.
+# Es werden nur die App-Dateien ausgeliefert (keine Tests, Werkzeuge oder Notizen).
+# Nutzerdaten liegen nie hier – die App speichert ausschließlich auf dem Gerät.
+name: Seite veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: App-Dateien zusammenstellen
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest sw.js css js fonts icons _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
